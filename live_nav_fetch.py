@@ -1,5 +1,5 @@
-import pandas as pd
 import requests
+import pandas as pd
 #fund schemas list with their codes
 schemes={
     'HDFC_Top100':125497,
