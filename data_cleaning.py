@@ -2,36 +2,64 @@
 #importing  librarys
 import pandas as pd
 import numpy as np
-print("cleaning data")
 
-#cleaning nav_history.csv file
-print("\n cleaning nav_history")
-#loading files and with limit
-df_nav=pd.read_csv("data/raw/02_nav_history.csv")
-print(f'Original shape:{df_nav.shape}')
-print(df_nav.head(10))
+# Task 1: Clean NAV History
+print("\n--- Cleaning NAV History ---")
 
-#parse dates to datetime
-df_nav['date'] =pd.to_datetime(df_nav['date'])
+# Load
+df_nav = pd.read_csv('data/raw/02_nav_history.csv')
+print(f"Original shape: {df_nav.shape}")
+print(df_nav.head(3))
 
-#sort by amfi_code + date
-df_nav=df_nav.sort_values(['amfi_code','date']).reset_index(drop=True)
-# forward-fill missing NAV for holidays/weekends
-df_nav['nav']=df_nav.groupby('amfi_code')['nav'].ffill
-#remove duplicates
-before=len(df_nav)
-df_nav=df_nav.drop_duplicates()
-print(f'Duplicates remove:{before-len(df_nav)}')
-#validate NAV > 0
-df_nav['nav']=pd.to_numeric(df_nav['nav'],errors='coerce')
-df_nav=df_nav.dropna(subset=['nav'])
-df_nav = df_nav[df_nav['nav']>0]
-#checking nulls
-print(f'nulls after cleaning:{df_nav.isnull().sum().sum()}')
-print(f'final shape:{df_nav.shape}')
-#saving files
-df_nav.to_csv('data/processed/clean_nav.csv',index=False)
-print("saved:data/processed/clean_nav.csv")
+# Column names check
+print(f"Columns: {df_nav.columns.tolist()}")
+
+# NAV column exact name telusuko
+print(f"Data types before: {df_nav.dtypes}")
+
+# Date convert
+df_nav['date'] = pd.to_datetime(df_nav['date'], errors='coerce')
+
+# NAV column ni numeric ga convert — STRING aithe idi fix chestundi
+df_nav['nav'] = pd.to_numeric(df_nav['nav'], errors='coerce')
+
+print(f"Data types after: {df_nav.dtypes}")
+print(f"Null count after conversion: {df_nav.isnull().sum()}")
+
+# Sort
+df_nav = df_nav.sort_values(
+    ['amfi_code', 'date']
+).reset_index(drop=True)
+
+# Forward fill
+df_nav['nav'] = df_nav.groupby('amfi_code')['nav'].ffill()
+
+# Duplicates remove
+before = len(df_nav)
+df_nav = df_nav.drop_duplicates()
+print(f"Duplicates removed: {before - len(df_nav)}")
+
+# NAV > 0 validate
+before2 = len(df_nav)
+df_nav = df_nav[df_nav['nav'] > 0]
+print(f"Invalid NAV rows removed: {before2 - len(df_nav)}")
+
+# Null rows drop
+df_nav = df_nav.dropna(subset=['nav', 'date'])
+
+print(f"Nulls after cleaning: {df_nav.isnull().sum().sum()}")
+print(f"Final shape: {df_nav.shape}")
+print(f"Sample data:")
+print(df_nav.head(5))
+
+# Save
+df_nav.to_csv('data/processed/clean_nav.csv', index=False)
+print("Saved: data/processed/clean_nav.csv")
+
+# Verify saved file
+verify = pd.read_csv('data/processed/clean_nav.csv')
+print(f"\nVerification — clean_nav.csv shape: {verify.shape}")
+print(verify.head(3))
 
 #task 2
 print('\n ----cleaning transitions----')
@@ -86,7 +114,7 @@ if'sharpe_ratio' in df_perf.columns:
     df_perf.to_csv('data/processed/clean_performance.csv',index=False)
     print("saved:data/processed/clean_performance.csv")
 
-"""
+
 #task 4
 print("\n---clean remaining files---")
 files_to_clean={
@@ -115,4 +143,4 @@ for raw_file,clean_file in files_to_clean.items():
     df.to_csv(f'data/processed/{clean_file}',index=False)
     print(f'saved:{clean_file}-{df.shape}')
 print('\n all 10 files cleaned')
-"""
+print(df_nav.dtypes)
